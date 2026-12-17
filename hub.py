@@ -30,7 +30,8 @@ def save_config(path, repository):
 
 
 def parser():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description=__doc__, epilog="Optional local collaboration: python hub.py team --help")
+    cli.add_argument("--version", action="version", version="AI Memory Hub 2.0.0")
     cli.add_argument("--repo", help="GitHub owner/repository")
     cli.add_argument("--config", type=Path, default=config_path(), help=argparse.SUPPRESS)
     commands = cli.add_subparsers(dest="command", required=True)
@@ -61,6 +62,10 @@ def parser():
 
 
 def run_cli(argv=None, transport=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "team":
+        from team.cli import run
+        return run(argv[1:])
     args = parser().parse_args(argv)
     github = GitHub(transport) if transport else GitHub()
     try:

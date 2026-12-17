@@ -1,5 +1,9 @@
 # AI Memory Hub
 
+**V2.0 · Optional local teamwork.** Run `python3 hub.py team demo` for an offline simulation with two roles. Your existing private memory repository stays unchanged. Real agents require separate clients and scheduling.
+
+[Team guide](docs/team.en.md) · [Release notes](CHANGELOG.md)
+
 **Your AI may change. Your memory stays yours.**
 
 Tired of explaining the same preferences and context every time you switch AI? Keep the memories you choose in your own private GitHub repository, ready for the AIs you authorize.

@@ -5,3 +5,8 @@ __pycache__/
 .venv/
 config.json
 .DS_Store
+*.key
+*.sqlite*
+.team/
+daily-????-??-??.json
+board.html

@@ -1,0 +1,10 @@
+{
+ "goal":"模拟比较两种包装方案，给出成本和破损风险",
+ "agents":{
+  "A":{"skills":{"cost":9,"risk":6},"permissions":["work","verify"]},
+  "B":{"skills":{"cost":7,"risk":8},"permissions":["work","verify"]},
+  "C":{"skills":{"cost":6,"risk":9},"permissions":["work","verify"]}
+ },
+ "jobs":{"成本":["cost",[]],"风险":["risk",["成本"]]},
+ "ttl":60
+}
