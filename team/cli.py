@@ -10,6 +10,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 from .board import render
+from .handoff import summary
 from .hub import call, dump, init, require
 from .manage import candidate, assemble
 
@@ -17,6 +18,10 @@ from .manage import candidate, assemble
 def snapshot(root, key):
     view = call(root, key, "view")
     return dict(
+        handoffs={
+            name: dict(summary(batch), items=batch["items"])
+            for name, batch in view.get("handoffs", {}).items()
+        },
         phase=view["phase"],
         lead=view["lead"],
         online=sorted(
@@ -128,7 +133,7 @@ def run(argv):
     cli = argparse.ArgumentParser(prog="hub.py team", description=__doc__)
     cli.add_argument(
         "command",
-        choices="demo init act board daily watch tick audit transfer resolve candidate merge".split(),
+        choices="handoff-demo digest wait demo init act board daily watch tick audit transfer resolve candidate merge".split(),
     )
     cli.add_argument(
         "--root", type=Path, default=Path.home() / ".ai-memory-hub" / "team"
@@ -140,25 +145,43 @@ def run(argv):
     cli.add_argument("--agent")
     cli.add_argument("--op")
     cli.add_argument("--stdin", action="store_true", help="read one JSON object")
+    cli.add_argument("--timeout", type=int, default=30)
     args = cli.parse_args(argv)
     root = args.root
     cmd = args.command
     try:
-        if cmd == "demo":
+        if cmd == "handoff-demo":
+            from .handoff import demo as exercise
+
+            result = exercise()
+        elif cmd == "digest":
+            from .handoff import digest
+
+            result = digest(sys.stdin.buffer)
+        elif cmd == "demo":
             result = demo()
         elif cmd == "init":
             init(root, **json.loads(args.spec.read_text(encoding="utf-8")))
             result = {"created": str(root)}
         else:
-            actor = args.agent if cmd == "act" else "chair"
+            actor = args.agent if cmd in ("act", "wait") else "chair"
             require(
                 actor
                 and actor.isidentifier()
-                and (cmd != "act" or actor.casefold() != "chair")
+                and (cmd not in ("act", "wait") or actor.casefold() != "chair")
             )
             key = (root / (actor + ".key")).read_text(encoding="ascii")
             data = json.load(sys.stdin) if args.stdin else {}
-            if cmd == "act":
+            if cmd == "wait":
+                require(0 <= args.timeout <= 3600)
+                until = time.monotonic() + args.timeout
+                while True:
+                    result = call(root, key, "inbox")
+                    remaining = until - time.monotonic()
+                    if result or remaining <= 0:
+                        break
+                    time.sleep(min(remaining, 0.25))
+            elif cmd == "act":
                 require(args.op)
                 result = call(root, key, args.op, data)
             elif cmd == "watch":

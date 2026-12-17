@@ -31,7 +31,7 @@ def save_config(path, repository):
 
 def parser():
     cli = argparse.ArgumentParser(description=__doc__, epilog="Optional local collaboration: python hub.py team --help")
-    cli.add_argument("--version", action="version", version="AI Memory Hub 2.0.0")
+    cli.add_argument("--version", action="version", version="AI Memory Hub 2.1.0")
     cli.add_argument("--repo", help="GitHub owner/repository")
     cli.add_argument("--config", type=Path, default=config_path(), help=argparse.SUPPRESS)
     commands = cli.add_subparsers(dest="command", required=True)

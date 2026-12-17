@@ -1,6 +1,8 @@
 # AI Memory Hub
 
-**V2.0 · Optional local teamwork.** Run `python3 hub.py team demo` for an offline simulation with two roles. Your existing private memory repository stays unchanged. Real agents require separate clients and scheduling.
+[Try delivery checks](docs/handoff.md) · `python3 hub.py team handoff-demo`
+
+**V2.1 · Optional local teamwork.** Run `python3 hub.py team demo` for an offline simulation with two roles. Your existing private memory repository stays unchanged. Real agents require separate clients and scheduling.
 
 [Team guide](docs/team.en.md) · [Release notes](CHANGELOG.md)
 

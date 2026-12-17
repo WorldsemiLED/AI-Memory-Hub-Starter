@@ -1,4 +1,6 @@
-# AI Memory Hub 2.0 · Local teams
+# AI Memory Hub 2.1 · Local teams
+
+[Try delivery checks](handoff.md) · `python3 hub.py team handoff-demo`
 
 Run from the repository root with Python 3.10+. The original private GitHub memory commands and data format are unchanged. The optional team uses a separate plaintext SQLite directory on a trusted computer. Do not put it inside a repository. No external credentials are needed for the simulation.
 

@@ -134,7 +134,13 @@ def call(root, key, op, p=None):
             if op == "inbox":
                 require(a in agents)
                 return [m for m in s["messages"] if m["to"] == a and a not in m["ack"]]
-            if op in ("transfer", "delegate", "invite", "flag", "respond", "resolve"):
+            if op == "handoff":
+                from .handoff import process
+
+                require(a in agents)
+                if not process(s, a, p, now, msg):
+                    return True
+            elif op in ("transfer", "delegate", "invite", "flag", "respond", "resolve"):
                 note = p["text"]
                 require(isinstance(note, str) and note.strip() and s["phase"] == "work")
                 if op == "invite":

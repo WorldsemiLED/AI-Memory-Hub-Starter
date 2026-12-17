@@ -38,10 +38,10 @@ if sys.argv[1] == "mcp":
 
     @m.tool()
     def act(operation: str, data: dict) -> bool:
-        """journal, heartbeat, propose, review, send, invite, delegate, flag, respond, resolve, ack, save, submit or verify. See README for payloads."""
+        """handoff, journal, heartbeat, propose, review, send, invite, delegate, flag, respond, resolve, ack, save, submit or verify. See README for payloads."""
         if (
             operation
-            not in "journal heartbeat propose review send invite delegate flag respond resolve ack save submit verify".split()
+            not in "handoff journal heartbeat propose review send invite delegate flag respond resolve ack save submit verify".split()
         ):
             raise ValueError()
         return run(operation, data)

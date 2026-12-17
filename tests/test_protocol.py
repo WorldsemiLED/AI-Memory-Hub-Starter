@@ -100,6 +100,12 @@ class Tests(unittest.TestCase):
                 self.assertIn(
                     "包装", (await c.call_tool("project", {})).content[0].text
                 )
+                response = await c.call_tool("act", {
+                    "operation": "handoff",
+                    "data": {"action": "plan", "batch": "mcp", "sender": "B", "items": ["x"]},
+                })
+                self.assertFalse(response.isError)
+                self.assertEqual(self.c("B", "inbox")[0]["body"]["batch"], "mcp")
                 for tool in ("daily", "inbox"):
                     self.assertFalse((await c.call_tool(tool, {})).isError)
                 self.assertFalse(
@@ -148,6 +154,9 @@ class Tests(unittest.TestCase):
                         403,
                     )
                     if turn == 0:
+                        self.assertEqual(c.post("actions/handoff", json={
+                            "batch": "rest", "action": "plan", "sender": "B", "items": ["x"]
+                        }).status_code, 200)
                         self.assertEqual(
                             c.post(
                                 "actions/propose", json={"text": "persist"}
@@ -155,6 +164,10 @@ class Tests(unittest.TestCase):
                             200,
                         )
                     else:
+                        messages = c.get("inbox", headers={
+                            "Authorization": "Bearer " + self.keys["B"]
+                        }).json()
+                        self.assertEqual(messages[0]["body"]["batch"], "rest")
                         self.assertEqual(r.json()["plans"], {"A": "persist"})
                 finally:
                     p.terminate()

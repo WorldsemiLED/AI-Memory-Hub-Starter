@@ -1,4 +1,6 @@
-# AI Memory Hub 2.0 · 本地团队协作
+# AI Memory Hub 2.1 · 本地团队协作
+
+[试用交付对账、退回重交和离线收件](handoff.md) · `python3 hub.py team handoff-demo`
 
 [English guide](team.en.md) · [返回主页](../README.md)
 

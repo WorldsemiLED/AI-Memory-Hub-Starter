@@ -1,3 +1,11 @@
+# AI Memory Hub 2.1.0 · 2026-12-18
+
+[交付与验收 · Delivery guide](docs/handoff.md)
+
+新增可选的本地交付清单、分版本签收与验收、冲突识别、缺件看板、文件摘要和等待收件命令。现有私有记忆库无需迁移。停止旧进程并备份团队目录后整体更新，避免混跑。回退时使用原版本和对应备份。
+
+Optional local handoff batches, separate receipt and acceptance, conflict detection, pending owners, digest and wait commands. No memory migration. Stop old clients, back up the team directory and update clients together. Restore the matching backup when rolling back. External agents still require adapters.
+
 # AI Memory Hub 2.0.0 · 2026-12-17
 
 [中文指南](docs/team.md) · [English guide](docs/team.en.md)
