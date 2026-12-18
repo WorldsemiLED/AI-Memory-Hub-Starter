@@ -158,9 +158,14 @@ def call(root, key, op, p=None):
                 from .cards import process
 
                 result = process(s, a, p, now, log)
-                if p["action"] not in ("list", "facts", "cursor") and result != {
-                    "state": "idle"
-                }:
+                if p["action"] not in (
+                    "list",
+                    "facts",
+                    "cursor",
+                    "note",
+                    "pack",
+                    "board",
+                ) and result != {"state": "idle"}:
                     db.execute("update state set body=?", (dump(s),))
                 return result
             if op == "view":

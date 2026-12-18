@@ -1,3 +1,9 @@
+# AI Memory Hub 3.0.0
+
+[分工和接替](docs/continuity.md) · 批量分工、任务交接包、主动交班、授权替补、签收记录与按版本整理的看板。日报分开统计卡片与旧任务。升级前停用旧客户端并备份团队目录。
+
+Role-specific assignments, explicit checkpoints, portable handover notes, authorized failover, receipt tracking and current-version dashboards. Existing cards do not opt into replay. Back up team data first.
+
 # AI Memory Hub 2.3.0
 
 [双向任务卡](docs/cards.md) · 定向执行与独立审核，按连续回执更新进度，掉线后核对产物，按版本保留共享状态。旧团队升级前请停服务并备份。

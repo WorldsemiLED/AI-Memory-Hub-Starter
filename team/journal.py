@@ -26,7 +26,13 @@ def process(db, state, actor, op, data, now, log):
             item = json.loads(body)
             latest[who, item["topic"]] = dict(actor=who, day=when, **item)
         missing = sorted(set(agents) - {e["actor"] for e in entries})
+        from .continuity import summary
+
+        totals, _ = summary(
+            state.get("card_book", {}).get("cards", {}), actor, str(day), now
+        )
         return dict(
+            card_counts=totals,
             day=str(day),
             entries=entries,
             missing=missing,

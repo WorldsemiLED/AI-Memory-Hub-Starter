@@ -17,11 +17,11 @@ from .manage import candidate, assemble
 
 def snapshot(root, key):
     view = call(root, key, "view")
+    board = call(root, key, "card", {"action": "board"})
+    daily = call(root, key, "daily")
+    daily["card_counts"] = board["counts"]
     return dict(
-        task_cards=[
-            {k: c[k] for k in ("name", "version", "to", "sender", "stage", "waiting")}
-            for c in call(root, key, "card", {"action": "list"})
-        ],
+        task_cards=board["rows"],
         wakes=call(root, key, "wake_status"),
         handoffs={
             name: dict(summary(batch), items=batch["items"])
@@ -44,7 +44,7 @@ def snapshot(root, key):
             )
             for name, j in view["jobs"].items()
         },
-        daily=call(root, key, "daily"),
+        daily=daily,
     )
 
 
@@ -138,7 +138,7 @@ def run(argv):
     cli = argparse.ArgumentParser(prog="hub.py team", description=__doc__)
     cli.add_argument(
         "command",
-        choices="recover-card card-reviewer card-worker reconcile worker handoff-demo digest wait demo init act board daily watch tick audit transfer resolve candidate merge".split(),
+        choices="takeover-demo recover-card card-reviewer card-worker reconcile worker handoff-demo digest wait demo init act board daily watch tick audit transfer resolve candidate merge".split(),
     )
     cli.add_argument(
         "--root", type=Path, default=Path.home() / ".ai-memory-hub" / "team"
@@ -156,7 +156,11 @@ def run(argv):
     root = args.root
     cmd = args.command
     try:
-        if cmd == "handoff-demo":
+        if cmd == "takeover-demo":
+            from .continuity import demo as takeover
+
+            result = takeover()
+        elif cmd == "handoff-demo":
             from .handoff import demo as exercise
 
             result = exercise()

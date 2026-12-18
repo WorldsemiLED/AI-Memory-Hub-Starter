@@ -1,10 +1,21 @@
-# AI Memory Hub
+# AI Memory Hub · V3.0
 
 **Swap the AI, keep the memory.**
+
 **Replace the agent, never drop the work.**
+
 **One person gives the order. An AI team delivers.**
 
-Tired of re-teaching every new AI your preferences, background, and way of working? Keep the long-term memory you choose in your own private repository, and every AI you authorize picks up where the last one left off. Tasks run on cards with a named executor and reviewer, so you can see who is doing what and where it is stuck. If one agent goes offline, another takes over.
+What happens when the AI handling your project becomes unavailable halfway through? Keep the knowledge and the latest checkpoint in a workspace you control.
+
+- **Shared memory.** Give authorized assistants access to selected memories in your private repository.
+- **Teamwork.** Send one brief with distinct roles. Ask one agent to develop a proposal and another to look for counterexamples.
+- **Cross-checks.** Separate delivery from review. A different participant checks the result and can return it for revision.
+- **Continuity.** Name a backup for work that is safe to repeat. After timeout, the backup reads the handover, restates progress and continues.
+
+Run `python3 hub.py team takeover-demo` from the source directory with Python 3.10+ for a local simulation. Expect a checkpoint of 3, a result of 5 and an accepted review. [Guide](docs/continuity.md) · [Task cards](docs/cards.md) · [中文](README.md)
+
+External agents need authorized clients and running workers. Only recorded context transfers. Model weights, account permissions and proprietary assets stay with their providers. Reconcile uncertain external outcomes before retrying.
 
 [简体中文](README.md) · [Quick start](docs/quickstart.md#english) · [Platform guide](docs/platforms.md) · [FAQ](docs/faq.md)
 
@@ -20,9 +31,11 @@ Five minutes and three main steps are design targets. The [acceptance report](do
 
 ## Your memory stays under your control
 
-Private by default, stored in your GitHub account. Duplicate memories are skipped, proposed changes that disagree with a saved memory await your decision, and revisions live in your repository history. A local worker can pick up tasks automatically; external AI platforms need their own connection and scheduling. Access follows your permissions, including repository collaborators, admins, and whoever holds the local directory. Guard them, and never store secrets in memory.
+Private by default, stored in your GitHub account. Duplicate memories are skipped, proposed changes that disagree with a saved memory await your decision, and revisions live in your repository history. A local worker can pick up tasks automatically. External AI platforms need their own connection and scheduling. Access follows your permissions, including repository collaborators, admins, and whoever holds the local directory. Guard them, and never store secrets in memory.
 
 ## Versions and features
+
+**V3.0** · [Handover packs and authorized failover](docs/continuity.md)
 
 **V2.3** · [Pair-scoped task cards, review workers and revision history](docs/cards.md) · Opt-in local adapters. External services need their own clients.
 
