@@ -1,5 +1,7 @@
 # AI Memory Hub
 
+**V2.2** · [Wake workers and recovery](docs/wake.md) · Start an opt-in local adapter to process direct requests. Each external platform needs an authorized client.
+
 [Try delivery checks](docs/handoff.md) · `python3 hub.py team handoff-demo`
 
 **V2.1 · Optional local teamwork.** Run `python3 hub.py team demo` for an offline simulation with two roles. Your existing private memory repository stays unchanged. Real agents require separate clients and scheduling.

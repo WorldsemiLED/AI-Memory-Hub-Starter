@@ -5,13 +5,19 @@ import hashlib
 
 
 def candidate(root):
-    s = call(root, (root / "chair.key").read_text(), "view")
+    return checked(call(root, (root / "chair.key").read_text(), "view"))
+
+
+def checked(s):
+    from .handoff import manifests
+
     require(s["phase"] == "done")
     require(bool(s["jobs"]))
     for job in s["jobs"].values():
         latest = job["versions"][-1]
         require(
-            job["approved"]
+            manifests(s, job) == latest.get("deliveries", {})
+            and job["approved"]
             and latest["accepted"] is True
             and latest["reviewer"] == job["approved"]
             and all("resolution" in i for i in job.get("issues", []))
@@ -33,8 +39,8 @@ def candidate(root):
 
 
 def assemble(root):
-    candidate(root)
     state = call(root, (root / "chair.key").read_text(), "view")
+    checked(state)
     lines = ["# " + state["goal"], "会议决议：" + state["decision"]["plan"]]
     for name, j in state["jobs"].items():
         v = j["versions"][-1]
@@ -51,6 +57,8 @@ def assemble(root):
                 v["comment"],
             ]
         )
+        if v.get("deliveries"):
+            lines.append(dump(v["deliveries"]))
         for issue in j.get("issues", []):
             lines.extend([issue["text"], issue["response"], issue["resolution"]])
     return "\n\n".join(lines)

@@ -64,9 +64,10 @@ section{{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));g
 div,table{{background:white;border-radius:12px}}div{{padding:16px}}strong{{display:block;font-size:32px}}
 table{{width:100%;border-spacing:0;font-size:14px}}td,th{{text-align:left;padding:10px;border-bottom:1px solid #e2e8ec}}th{{color:#536679}}
 @media(max-width:600px){{td,th{{padding:4px}}table{{font-size:12px}}}}
-</style><header>AI MEMORY HUB　/　2.1　 ·　 {daily["day"]}</header>
+</style><header>AI MEMORY HUB　/　2.2　 ·　 {daily["day"]}</header>
 <h1>团队工作看板</h1><p>阶段 {escape(state["phase"])}　在线心跳 {escape("、".join(state["online"]) or "无")}　未交日志 {escape("、".join(daily["missing"]) or "无")}</p>
 <section>{cards}</section><h2>待跟进</h2>{entries(daily["follow_up"])}
+<h2>自动唤醒</h2>{table(["编号","发送","接收","状态","尝试次数"],[(w["id"],w["sender"],w["to"],w["state"],w["tries"]) for w in state.get("wakes",[])])}
 <h2>交付与验收</h2>{table(["批次", "通过", "条目", "版本", "状态", "下一位", "重复次数"],
     [(name, str(batch["accepted"])+"/"+str(batch["total"]), item, row["version"], row["status"], row["next"], row["duplicates"])
      for name,batch in state.get("handoffs",{}).items() for item,row in batch["items"].items()])}

@@ -37,6 +37,11 @@ if sys.argv[1] == "mcp":
         return run("inbox")
 
     @m.tool()
+    def wake(data: dict) -> dict:
+        """Direct request, claim, finish or fail. Keep claim tokens private."""
+        return {"result": run("wake", data)}
+
+    @m.tool()
     def act(operation: str, data: dict) -> bool:
         """handoff, journal, heartbeat, propose, review, send, invite, delegate, flag, respond, resolve, ack, save, submit or verify. See README for payloads."""
         if (
@@ -75,7 +80,9 @@ else:
                         break
                     await asyncio.sleep(0.2)
                 return JSONResponse(messages, headers={"Cache-Control": "no-store"})
-            if op in ("tick", "transfer", "audit"):
+            if op in ("tick", "transfer", "audit", "wake_status") or (
+                op == "wake" and json.loads(data or b"{}").get("action") == "reconcile"
+            ):
                 return JSONResponse({}, 403)
             return JSONResponse(
                 await asyncio.to_thread(
@@ -83,7 +90,7 @@ else:
                 ),
                 headers={"Cache-Control": "no-store"},
             )
-        except (ValueError, RecursionError):
+        except (ValueError, RecursionError, AttributeError):
             return JSONResponse({"error": "denied"}, 403)
 
     @asynccontextmanager

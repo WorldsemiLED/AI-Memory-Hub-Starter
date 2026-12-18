@@ -15,7 +15,32 @@ def require(ok):
         raise ValueError("invalid state, permission or lease")
 
 
-def init(root, goal, agents, jobs, ttl=30, lead=None):
+def init(
+    root,
+    goal,
+    agents,
+    jobs,
+    ttl=30,
+    lead=None,
+    deliveries=None,
+    wake_limit=6,
+    wake_depth=4,
+    wake_handoffs=False,
+):
+    require(type(wake_handoffs) is bool)
+    require(type(wake_limit) is int and 1 <= wake_limit <= 24)
+    require(type(wake_depth) is int and 0 <= wake_depth <= 40)
+    from .handoff import identifier
+
+    deliveries = {} if deliveries is None else deliveries
+    require(type(deliveries) is dict and set(deliveries) <= set(jobs))
+    for batches in deliveries.values():
+        require(
+            type(batches) is list
+            and batches
+            and all(map(identifier, batches))
+            and len(set(batches)) == len(batches)
+        )
     require(lead is None or lead in agents)
     require(len(agents) >= 2 and jobs and ttl >= 1 and "chair" not in agents)
     require(len({a.casefold() for a in [*agents, "chair"]}) == len(agents) + 1)
@@ -40,6 +65,10 @@ def init(root, goal, agents, jobs, ttl=30, lead=None):
         f.write_text(keys[a])
     s = dict(
         goal=goal,
+        wake_depth=wake_depth,
+        wake_handoffs=wake_handoffs,
+        wake_limit=wake_limit,
+        workspace_id=secrets.token_hex(16),
         lead=lead,
         revision=0,
         agents={a: dict(v, last=0, score=0, failures=0) for a, v in agents.items()},
@@ -51,6 +80,7 @@ def init(root, goal, agents, jobs, ttl=30, lead=None):
             n: dict(
                 skill=k,
                 deps=d,
+                requires=deliveries.get(n, []),
                 epoch=0,
                 owner=None,
                 checkpoint=None,
@@ -134,12 +164,73 @@ def call(root, key, op, p=None):
             if op == "inbox":
                 require(a in agents)
                 return [m for m in s["messages"] if m["to"] == a and a not in m["ack"]]
+            if op == "wake_status":
+                from .wake import status
+
+                require(a == "chair")
+                return [
+                    dict(
+                        id=m["id"],
+                        to=m["to"],
+                        sender=m["sender"],
+                        state=status(m, now),
+                        tries=m["wake"]["tries"],
+                        key=m["wake"]["digest"],
+                    )
+                    for m in s["messages"]
+                    if "wake" in m
+                ]
+            if op == "wake":
+                from .wake import process
+
+                require(a in agents or (a == "chair" and p["action"] == "reconcile"))
+                result = process(s, a, p, now, msg)
+                if result not in ({"state": "idle"}, {"state": "limited"}):
+                    log(
+                        "wake",
+                        dict(
+                            action=p["action"],
+                            evidence=p.get("evidence") if a == "chair" else None,
+                            decision=p.get("decision") if a == "chair" else None,
+                            id=(
+                                result.get("id")
+                                if type(result) is dict
+                                else p.get("id", result)
+                            ),
+                        ),
+                    )
+                    db.execute("update state set body=?", (dump(s),))
+                return result
             if op == "handoff":
                 from .handoff import process
 
                 require(a in agents)
-                if not process(s, a, p, now, msg):
+
+                def notify(to, event):
+                    if s.get("wake_handoffs") and to != a:
+                        from .wake import enqueue
+
+                        enqueue(
+                            s,
+                            a,
+                            to,
+                            "event." + str(len(s["messages"])),
+                            dump({k: v for k, v in event.items() if k != "items"}),
+                            msg,
+                        )
+                    else:
+                        msg(to, event)
+
+                if not process(s, a, p, now, notify):
                     return True
+                if (
+                    p["action"] == "send"
+                    and s["handoffs"][p["batch"]]["items"][p["item"]]["status"]
+                    == "conflict"
+                ):
+                    from .handoff import invalidate
+
+                    invalidate(s, p["batch"], msg)
             elif op in ("transfer", "delegate", "invite", "flag", "respond", "resolve"):
                 note = p["text"]
                 require(isinstance(note, str) and note.strip() and s["phase"] == "work")
@@ -313,7 +404,9 @@ def call(root, key, op, p=None):
                     msg(p["to"], body())
                 elif op == "ack":
                     m = s["messages"][p["id"]]
-                    require(m["to"] in ("*", a) and m["id"] == p["id"])
+                    require(
+                        "wake" not in m and m["to"] in ("*", a) and m["id"] == p["id"]
+                    )
                     if a not in m["ack"]:
                         m["ack"].append(a)
                 elif op == "propose":
@@ -356,6 +449,11 @@ def call(root, key, op, p=None):
                         and j["owner"]
                     )
                     if op == "submit" or (op == "verify" and p["accept"]):
+                        from .handoff import manifests
+
+                        frozen = manifests(s, j)
+                        if op == "verify":
+                            require(frozen == j["versions"][-1].get("deliveries", {}))
                         require(
                             all("resolution" in issue for issue in j.get("issues", []))
                         )
@@ -414,6 +512,7 @@ def call(root, key, op, p=None):
                                 dict(
                                     author=a,
                                     text=b,
+                                    deliveries=frozen,
                                     sha256=hashlib.sha256(b.encode()).hexdigest(),
                                     epoch=j["epoch"],
                                 )

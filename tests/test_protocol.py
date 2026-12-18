@@ -95,7 +95,7 @@ class Tests(unittest.TestCase):
                 await c.initialize()
                 self.assertEqual(
                     {x.name for x in (await c.list_tools()).tools},
-                    {"project", "act", "daily", "inbox"},
+                    {"project", "act", "daily", "inbox", "wake"},
                 )
                 self.assertIn(
                     "包装", (await c.call_tool("project", {})).content[0].text
@@ -106,6 +106,11 @@ class Tests(unittest.TestCase):
                 })
                 self.assertFalse(response.isError)
                 self.assertEqual(self.c("B", "inbox")[0]["body"]["batch"], "mcp")
+                wake = await c.call_tool("wake", {"data": {
+                    "action":"send","name":"mcp1","to":"B","text":"hello"
+                }})
+                self.assertFalse(wake.isError)
+                self.assertEqual(self.c("B","wake",action="claim")["text"], "hello")
                 for tool in ("daily", "inbox"):
                     self.assertFalse((await c.call_tool(tool, {})).isError)
                 self.assertFalse(
@@ -154,6 +159,9 @@ class Tests(unittest.TestCase):
                         403,
                     )
                     if turn == 0:
+                        self.assertEqual(c.post("actions/wake",json={
+                            "action":"send","name":"restart","to":"B","text":"offline"
+                        }).status_code,200)
                         self.assertEqual(c.post("actions/handoff", json={
                             "batch": "rest", "action": "plan", "sender": "B", "items": ["x"]
                         }).status_code, 200)
@@ -167,8 +175,11 @@ class Tests(unittest.TestCase):
                         messages = c.get("inbox", headers={
                             "Authorization": "Bearer " + self.keys["B"]
                         }).json()
-                        self.assertEqual(messages[0]["body"]["batch"], "rest")
+                        self.assertEqual(messages[-1]["body"]["batch"], "rest")
                         self.assertEqual(r.json()["plans"], {"A": "persist"})
+                        claim=c.post("actions/wake",headers={"Authorization":"Bearer "+self.keys["B"]},json={"action":"claim"}).json()
+                        self.assertEqual(claim["text"], "offline")
+                        self.assertEqual(c.post("actions/wake",json={"action":"finish","id":claim["id"],"token":claim["token"]}).status_code,403)
                 finally:
                     p.terminate()
                     p.wait(5)

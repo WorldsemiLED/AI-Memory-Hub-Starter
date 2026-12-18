@@ -189,3 +189,35 @@ def demo():
         delivery("b", 1, "green")
         delivery("c", 2, "blue")
         return dict(before=before, after=progress())
+
+
+def manifests(state, job):
+    """Freeze only required accepted bytes, not mutable retry counters."""
+    result = {}
+    for batch in job.get("requires", []):
+        items = state["handoffs"][batch]["items"]
+        require(items and all(row["status"] == "accepted" for row in items.values()))
+        result[batch] = {k: [row["version"], row["sha256"]] for k, row in items.items()}
+    return result
+
+
+def invalidate(state, batch, msg):
+    """A late conflict also invalidates consumers of the old artifact."""
+    jobs = state["jobs"]
+    affected = {k for k, j in jobs.items() if batch in j.get("requires", [])}
+    while True:
+        more = {
+            k for k, j in jobs.items() if affected.intersection(j["deps"])
+        } - affected
+        if not more:
+            break
+        affected.update(more)
+    for name in sorted(affected):
+        j = jobs[name]
+        if not (j["owner"] or j["approved"] or j.get("pending")):
+            continue
+        if j["approved"]:
+            state["agents"][j["owner"]]["score"] -= 1
+        j.update(approved=None, owner=None, pending=False, checkpoint=None)
+        state["phase"] = "work"
+        msg("*", dict(job=name, conflict=batch))

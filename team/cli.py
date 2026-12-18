@@ -18,6 +18,7 @@ from .manage import candidate, assemble
 def snapshot(root, key):
     view = call(root, key, "view")
     return dict(
+        wakes=call(root, key, "wake_status"),
         handoffs={
             name: dict(summary(batch), items=batch["items"])
             for name, batch in view.get("handoffs", {}).items()
@@ -133,7 +134,7 @@ def run(argv):
     cli = argparse.ArgumentParser(prog="hub.py team", description=__doc__)
     cli.add_argument(
         "command",
-        choices="handoff-demo digest wait demo init act board daily watch tick audit transfer resolve candidate merge".split(),
+        choices="reconcile worker handoff-demo digest wait demo init act board daily watch tick audit transfer resolve candidate merge".split(),
     )
     cli.add_argument(
         "--root", type=Path, default=Path.home() / ".ai-memory-hub" / "team"
@@ -146,6 +147,7 @@ def run(argv):
     cli.add_argument("--op")
     cli.add_argument("--stdin", action="store_true", help="read one JSON object")
     cli.add_argument("--timeout", type=int, default=30)
+    cli.add_argument("--adapter", nargs=argparse.REMAINDER)
     args = cli.parse_args(argv)
     root = args.root
     cmd = args.command
@@ -164,15 +166,22 @@ def run(argv):
             init(root, **json.loads(args.spec.read_text(encoding="utf-8")))
             result = {"created": str(root)}
         else:
-            actor = args.agent if cmd in ("act", "wait") else "chair"
+            actor = args.agent if cmd in ("act", "wait", "worker") else "chair"
             require(
                 actor
                 and actor.isidentifier()
-                and (cmd not in ("act", "wait") or actor.casefold() != "chair")
+                and (
+                    cmd not in ("act", "wait", "worker") or actor.casefold() != "chair"
+                )
             )
             key = (root / (actor + ".key")).read_text(encoding="ascii")
             data = json.load(sys.stdin) if args.stdin else {}
-            if cmd == "wait":
+            if cmd == "worker":
+                from .worker import serve
+
+                require(args.adapter and Path(args.adapter[0]).is_absolute())
+                serve(root, key, args.adapter)
+            elif cmd == "wait":
                 require(0 <= args.timeout <= 3600)
                 until = time.monotonic() + args.timeout
                 while True:
@@ -181,6 +190,8 @@ def run(argv):
                     if result or remaining <= 0:
                         break
                     time.sleep(min(remaining, 0.25))
+            elif cmd == "reconcile":
+                result = call(root, key, "wake", dict(data, action="reconcile"))
             elif cmd == "act":
                 require(args.op)
                 result = call(root, key, args.op, data)

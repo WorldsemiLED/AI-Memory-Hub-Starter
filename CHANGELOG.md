@@ -1,3 +1,9 @@
+# AI Memory Hub 2.2.0
+
+本地按需唤醒、定向交付通知、续租、失败核对和交付约束。[试用和升级说明](docs/wake.md)
+
+Opt-in workers, bounded replies, guarded retries and required delivery manifests. Back up team state before upgrading. External clients and scheduling remain separate.
+
 # AI Memory Hub 2.1.0 · 2026-12-18
 
 [交付与验收 · Delivery guide](docs/handoff.md)
