@@ -1,3 +1,9 @@
+# AI Memory Hub 2.3.0
+
+[双向任务卡](docs/cards.md) · 定向执行与独立审核，按连续回执更新进度，掉线后核对产物，按版本保留共享状态。旧团队升级前请停服务并备份。
+
+Pair-scoped cards, opt-in review workers, durable receipts, revision history and board status. Local protocol only. Platform scheduling and remote writes depend on separate authorization.
+
 # AI Memory Hub 2.2.0
 
 本地按需唤醒、定向交付通知、续租、失败核对和交付约束。[试用和升级说明](docs/wake.md)

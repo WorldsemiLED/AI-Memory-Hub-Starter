@@ -67,6 +67,7 @@ table{{width:100%;border-spacing:0;font-size:14px}}td,th{{text-align:left;paddin
 </style><header>AI MEMORY HUB　/　2.2　 ·　 {daily["day"]}</header>
 <h1>团队工作看板</h1><p>阶段 {escape(state["phase"])}　在线心跳 {escape("、".join(state["online"]) or "无")}　未交日志 {escape("、".join(daily["missing"]) or "无")}</p>
 <section>{cards}</section><h2>待跟进</h2>{entries(daily["follow_up"])}
+<h2>双向任务卡</h2>{table(["卡号","版本","执行人","审核人","进度","阻塞原因","等待"],[(c["name"],c["version"],c["to"],c["sender"],c["stage"],{"uncertain":"结果不明，先核对产物","returned":"退回改版"}.get(c["stage"],""),c["waiting"]) for c in state.get("task_cards",[])])}
 <h2>自动唤醒</h2>{table(["编号","发送","接收","状态","尝试次数"],[(w["id"],w["sender"],w["to"],w["state"],w["tries"]) for w in state.get("wakes",[])])}
 <h2>交付与验收</h2>{table(["批次", "通过", "条目", "版本", "状态", "下一位", "重复次数"],
     [(name, str(batch["accepted"])+"/"+str(batch["total"]), item, row["version"], row["status"], row["next"], row["duplicates"])

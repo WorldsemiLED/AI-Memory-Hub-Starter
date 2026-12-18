@@ -18,6 +18,10 @@ from .manage import candidate, assemble
 def snapshot(root, key):
     view = call(root, key, "view")
     return dict(
+        task_cards=[
+            {k: c[k] for k in ("name", "version", "to", "sender", "stage", "waiting")}
+            for c in call(root, key, "card", {"action": "list"})
+        ],
         wakes=call(root, key, "wake_status"),
         handoffs={
             name: dict(summary(batch), items=batch["items"])
@@ -134,7 +138,7 @@ def run(argv):
     cli = argparse.ArgumentParser(prog="hub.py team", description=__doc__)
     cli.add_argument(
         "command",
-        choices="reconcile worker handoff-demo digest wait demo init act board daily watch tick audit transfer resolve candidate merge".split(),
+        choices="recover-card card-reviewer card-worker reconcile worker handoff-demo digest wait demo init act board daily watch tick audit transfer resolve candidate merge".split(),
     )
     cli.add_argument(
         "--root", type=Path, default=Path.home() / ".ai-memory-hub" / "team"
@@ -166,17 +170,29 @@ def run(argv):
             init(root, **json.loads(args.spec.read_text(encoding="utf-8")))
             result = {"created": str(root)}
         else:
-            actor = args.agent if cmd in ("act", "wait", "worker") else "chair"
+            actor = (
+                args.agent
+                if cmd in ("act", "wait", "worker", "card-worker", "card-reviewer")
+                else "chair"
+            )
             require(
                 actor
                 and actor.isidentifier()
                 and (
-                    cmd not in ("act", "wait", "worker") or actor.casefold() != "chair"
+                    cmd not in ("act", "wait", "worker", "card-worker", "card-reviewer")
+                    or actor.casefold() != "chair"
                 )
             )
             key = (root / (actor + ".key")).read_text(encoding="ascii")
             data = json.load(sys.stdin) if args.stdin else {}
-            if cmd == "worker":
+            if cmd == "recover-card":
+                result = call(root, key, "card", dict(data, action="recover"))
+            elif cmd in ("card-worker", "card-reviewer"):
+                from .cards import serve
+
+                require(args.adapter and Path(args.adapter[0]).is_absolute())
+                serve(root, key, args.adapter, review=cmd == "card-reviewer")
+            elif cmd == "worker":
                 from .worker import serve
 
                 require(args.adapter and Path(args.adapter[0]).is_absolute())

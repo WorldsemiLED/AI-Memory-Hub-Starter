@@ -95,7 +95,7 @@ class Tests(unittest.TestCase):
                 await c.initialize()
                 self.assertEqual(
                     {x.name for x in (await c.list_tools()).tools},
-                    {"project", "act", "daily", "inbox", "wake"},
+                    {"project", "act", "daily", "inbox", "wake", "card"},
                 )
                 self.assertIn(
                     "包装", (await c.call_tool("project", {})).content[0].text
@@ -106,6 +106,11 @@ class Tests(unittest.TestCase):
                 })
                 self.assertFalse(response.isError)
                 self.assertEqual(self.c("B", "inbox")[0]["body"]["batch"], "mcp")
+                card = await c.call_tool("card", {"data": {
+                    "action":"send","name":"sample","to":"B","text":"hello","seq":1,"version":1
+                }})
+                self.assertFalse(card.isError)
+                self.assertEqual(self.c("B","card",action="list")[0]["text"],"hello")
                 wake = await c.call_tool("wake", {"data": {
                     "action":"send","name":"mcp1","to":"B","text":"hello"
                 }})
@@ -159,6 +164,9 @@ class Tests(unittest.TestCase):
                         403,
                     )
                     if turn == 0:
+                        self.assertEqual(c.post("actions/card",json={
+                            "action":"send","name":"restart","to":"B","text":"safe","seq":1,"version":1
+                        }).status_code,200)
                         self.assertEqual(c.post("actions/wake",json={
                             "action":"send","name":"restart","to":"B","text":"offline"
                         }).status_code,200)
@@ -172,6 +180,8 @@ class Tests(unittest.TestCase):
                             200,
                         )
                     else:
+                        self.assertEqual(c.post("actions/card",json={"action":"list"}).json()[0]["text"],"safe")
+                        self.assertEqual(c.post("actions/card",json={"action":"recover"}).status_code,403)
                         messages = c.get("inbox", headers={
                             "Authorization": "Bearer " + self.keys["B"]
                         }).json()

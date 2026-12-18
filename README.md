@@ -1,5 +1,7 @@
 # AI Memory Hub
 
+**V2.3** · [双向任务卡、断点补回执与状态记忆](docs/cards.md) · 指定执行人和审核人，查看谁在做、卡在哪里。
+
 **V2.2** · [自动唤醒与异常恢复](docs/wake.md) · 启动本地接收端后，指定消息可以自动调用预先配置的程序。真实平台需要各自的客户端和授权。
 
 [试用交付对账、退回重交和离线收件](docs/handoff.md) · `python3 hub.py team handoff-demo`

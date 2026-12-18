@@ -154,7 +154,17 @@ def call(root, key, op, p=None):
                     dict(id=i, at=t, actor=u, op=o, data=json.loads(d))
                     for i, t, u, o, d in db.execute("select * from events order by id")
                 ]
+            if op == "card":
+                from .cards import process
+
+                result = process(s, a, p, now, log)
+                if p["action"] not in ("list", "facts", "cursor") and result != {
+                    "state": "idle"
+                }:
+                    db.execute("update state set body=?", (dump(s),))
+                return result
             if op == "view":
+                s.pop("card_book", None)
                 if s["phase"] == "propose":
                     s["plans"] = {k: v for k, v in s["plans"].items() if k == a}
                 s["messages"] = [

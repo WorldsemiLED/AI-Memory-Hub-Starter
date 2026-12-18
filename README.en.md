@@ -1,5 +1,7 @@
 # AI Memory Hub
 
+**V2.3** · [Pair-scoped task cards, review workers and revision history](docs/cards.md) · Opt-in local adapters. External services need their own clients.
+
 **V2.2** · [Wake workers and recovery](docs/wake.md) · Start an opt-in local adapter to process direct requests. Each external platform needs an authorized client.
 
 [Try delivery checks](docs/handoff.md) · `python3 hub.py team handoff-demo`

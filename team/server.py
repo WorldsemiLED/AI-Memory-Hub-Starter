@@ -37,6 +37,13 @@ if sys.argv[1] == "mcp":
         return run("inbox")
 
     @m.tool()
+    def card(data: dict) -> dict:
+        """Pair-scoped cards and facts. See docs/cards.md."""
+        if data.get("action") == "recover":
+            raise ValueError("local only")
+        return {"result": run("card", data)}
+
+    @m.tool()
     def wake(data: dict) -> dict:
         """Direct request, claim, finish or fail. Keep claim tokens private."""
         return {"result": run("wake", data)}
@@ -81,7 +88,8 @@ else:
                     await asyncio.sleep(0.2)
                 return JSONResponse(messages, headers={"Cache-Control": "no-store"})
             if op in ("tick", "transfer", "audit", "wake_status") or (
-                op == "wake" and json.loads(data or b"{}").get("action") == "reconcile"
+                op in ("card", "wake")
+                and json.loads(data or b"{}").get("action") in ("recover", "reconcile")
             ):
                 return JSONResponse({}, 403)
             return JSONResponse(
