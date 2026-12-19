@@ -1,17 +1,32 @@
 # AI Memory Hub · V3.0
 
-**Swap the AI, keep the memory.**
+**One brief from you. A team of AI agents to see it through.**
 
-**Replace the agent, never drop the work.**
+### Sound familiar?
 
-**One person gives the order. An AI team delivers.**
+**Just got an AI assistant working the way you like, and now you have to teach another one?**
 
-What happens when the AI handling your project becomes unavailable halfway through? Keep the knowledge and the latest checkpoint in a workspace you control.
+Your assistant finally knows how you like reports written and which details matter. Switch tools and you find yourself explaining your preferences and project history all over again.
 
-- **Shared memory.** Give authorized assistants access to selected memories in your private repository.
-- **Teamwork.** Send one brief with distinct roles. Ask one agent to develop a proposal and another to look for counterexamples.
-- **Cross-checks.** Separate delivery from review. A different participant checks the result and can return it for revision.
-- **Continuity.** Name a backup for work that is safe to repeat. After timeout, the backup reads the handover, restates progress and continues.
+**Lost access to your AI halfway through a project?**
+
+An account gets suspended or a service shuts down. What did you decide last time? Why did you change it? What's left to do? If the answers live only in that chat, the next assistant has to piece the project back together.
+
+**Ever had an AI confidently misunderstand you?**
+
+You ask for a change to the closing shot. It recuts the entire video. Now you have to check the whole thing again.
+
+We ran into these problems too. That's why we built **AI Memory Hub** and made it open source.
+
+## What can AI Memory Hub do for you?
+
+- **Bring a new assistant up to speed.** Save the preferences, experience and working methods you choose in your own private repository. Give a new assistant access so it can start with that context.
+- **Pick up where another agent left off.** Record completed work, the reasons behind decisions and the next step in a handover pack. For tasks that are safe to repeat, name a backup. After a timeout, it reads the pack, restates the progress and continues from the last checkpoint.
+- **Give your work a second pair of eyes.** Agents propose ideas independently and challenge each other's assumptions. For a video edit, one changes the closing shot. Another checks the rest against the original and verifies that captions match the audio. The reviewer can send it back for a fix and check again.
+
+**The experience you build up should go with you when you switch AI tools.**
+
+## Try a handover
 
 Run `python3 hub.py team takeover-demo` from the source directory with Python 3.10+ for a local simulation. Expect a checkpoint of 3, a result of 5 and an accepted review. [Guide](docs/continuity.md) · [Task cards](docs/cards.md) · [中文](README.md)
 
@@ -47,4 +62,14 @@ Private by default, stored in your GitHub account. Duplicate memories are skippe
 
 [Team guide](docs/team.en.md) · [Release notes](CHANGELOG.md)
 
-Published by **WorldSemi**. Founded by **Yin Hua Ping (尹华平)**. Outreach brand **老尹AI**. [MIT license](LICENSE).
+## Why would an LED company build an AI tool?
+
+I'm Yin Hua Ping, founder of WorldSemi (华彩威). We make LED driver chips and individually addressable color LEDs. If you've ever built a project with LED strips, you might recognize the WS2812B, WS2813 or WS2815.
+
+A circuit diagram tells the next engineer how the parts connect. It rarely tells them why we changed the previous design or what we've already tried. When I handed a project to a new AI assistant, I found myself answering those same questions.
+
+I wanted to keep that knowledge and share what we learned along the way. Use the tool, adapt it to your own work, and tell us where it falls short or what works better for you.
+
+**We built LEDs you can control individually to light up together. Now we're helping AI agents think independently and work together.**
+
+Yin Hua Ping (老尹AI) · [MIT license](LICENSE)
