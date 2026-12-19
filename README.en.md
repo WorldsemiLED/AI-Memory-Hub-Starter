@@ -1,30 +1,50 @@
 # AI Memory Hub · V3.0
 
-**One brief from you. A team of AI agents to see it through.**
+### One brief from you. A team of AI agents to see it through.
 
-### Sound familiar?
+[简体中文](README.md) · [Try the demo](#try-a-handover) · [About WorldSemi](#worldsemi) · [Setup](#start-in-three-steps)
 
-**Just got an AI assistant working the way you like, and now you have to teach another one?**
+## Sound familiar?
 
-Your assistant finally knows how you like reports written and which details matter. Switch tools and you find yourself explaining your preferences and project history all over again.
+You spend months getting an AI assistant to understand your habits, how you think, and the business you run. Then you find another AI that suits you better. Do you really have to start all over again?
 
-**Lost access to your AI halfway through a project?**
+What happens if your account gets suspended, a platform shuts down, or a model becomes unavailable? What happens to the experience you've built up, the projects you're working on, and the tasks still on your list?
 
-An account gets suspended or a service shuts down. What did you decide last time? Why did you change it? What's left to do? If the answers live only in that chat, the next assistant has to piece the project back together.
+Have you ever had an AI confidently give you the wrong answer because it misunderstood what you wanted? You correct it again and again, only to find it making new mistakes.
 
-**Ever had an AI confidently misunderstand you?**
+**I've been there too. That's why I built AI Memory Hub and made it open source.**
 
-You ask for a change to the closing shot. It recuts the entire video. Now you have to check the whole thing again.
+## Three problems we want to help you solve
 
-We ran into these problems too. That's why we built **AI Memory Hub** and made it open source.
+### 🧠 Teach one assistant and bring others up to speed
 
-## What can AI Memory Hub do for you?
+Choose which memories, knowledge, work habits, and lessons to share with agents across different platforms and models.
 
-- **Bring a new assistant up to speed.** Save the preferences, experience and working methods you choose in your own private repository. Give a new assistant access so it can start with that context.
-- **Pick up where another agent left off.** Record completed work, the reasons behind decisions and the next step in a handover pack. For tasks that are safe to repeat, name a backup. After a timeout, it reads the pack, restates the progress and continues from the last checkpoint.
-- **Give your work a second pair of eyes.** Agents propose ideas independently and challenge each other's assumptions. For a video edit, one changes the closing shot. Another checks the rest against the original and verifies that captions match the audio. The reviewer can send it back for a fix and check again.
+When you try a new assistant, it can get to know you and how you work much faster. You spend less time explaining things all over again.
 
-**The experience you build up should go with you when you switch AI tools.**
+### 🔄 Switch AI assistants and keep your work moving
+
+When someone leaves a company, a good handover helps the next person pick up where they left off.
+
+If an agent suddenly becomes unavailable, another authorized agent can use shared memories, work logs, task progress, and past decisions to continue from the latest saved checkpoint.
+
+**The knowledge you've built up should belong to you.**
+
+### 🤝 One AI can make mistakes. Give it teammates who can catch them.
+
+Why leave an important task entirely to one AI?
+
+With a team of agents, you can ask them to:
+
+- Think independently and propose different approaches.
+- Challenge each other's assumptions, look for gaps, and make the case against a proposal.
+- Discuss the trade-offs and agree on a better plan.
+- Divide the work according to their strengths.
+- Check each other's work, verify results, and correct mistakes.
+
+Our goal is to help AI assistants such as ChatGPT, Claude, Gemini, Grok, and Muse work together like a real team.
+
+**You set the goal. The AI team works together to deliver it.**
 
 ## Try a handover
 
@@ -33,6 +53,39 @@ Run `python3 hub.py team takeover-demo` from the source directory with Python 3.
 External agents need authorized clients and running workers. Only recorded context transfers. Model weights, account permissions and proprietary assets stay with their providers. Reconcile uncertain external outcomes before retrying.
 
 [简体中文](README.md) · [Quick start](docs/quickstart.md#english) · [Platform guide](docs/platforms.md) · [FAQ](docs/faq.md)
+
+<a id="worldsemi"></a>
+
+## Why would a company that makes chips and LEDs build an AI tool?
+
+I'm Yin Hua Ping, also known as Lao Yin, founder of WorldSemi (华彩威).
+
+Our team develops LED driver chips, intelligent lighting controls, and color LEDs. If you're an electronics engineer, a maker, or a smart lighting enthusiast, you may have used our WS2812B, WS2813, or WS2815 products.
+
+Running a business, exploring emerging technologies, and investing have all led me to the same question. How can AI help us think, make decisions, and get things done?
+
+Once, I asked two AI assistants to help me make a short video. One told me it had sent the video for review. The other said it had never arrived.
+
+I'd brought in two assistants and somehow ended up being the messenger.
+
+That experience is one of the reasons we built AI Memory Hub.
+
+**We believe good technology should benefit more people.**
+
+That's why we're sharing what we've learned and making our tools open source. We'll keep exploring how AI can help people in manufacturing and share the ideas that prove useful along the way. We'd love for you to join us and see what else we can do together.
+
+We gave you control over each individual LED so you could let your imagination run free and bring your ideas to life in light and color.
+
+Today, we hope this little tool will help different AI assistants work together, bring out the best in each one, and give you even more room to create.
+
+**Good lighting is a pleasure to look at.**<br>
+**Good tools are a pleasure to use.**
+
+To us, the greatest value of innovation is helping more people turn their ideas into reality.
+
+— Lao Yin, founder of WorldSemi (华彩威)
+
+---
 
 ## Start in three steps
 
@@ -61,15 +114,5 @@ Private by default, stored in your GitHub account. Duplicate memories are skippe
 **V2.1 · Optional local teamwork.** Run `python3 hub.py team demo` for an offline simulation with two roles. Your existing private memory repository stays unchanged. Real agents require separate clients and scheduling.
 
 [Team guide](docs/team.en.md) · [Release notes](CHANGELOG.md)
-
-## Why would an LED company build an AI tool?
-
-I'm Yin Hua Ping, founder of WorldSemi (华彩威). We make LED driver chips and individually addressable color LEDs. If you've ever built a project with LED strips, you might recognize the WS2812B, WS2813 or WS2815.
-
-A circuit diagram tells the next engineer how the parts connect. It rarely tells them why we changed the previous design or what we've already tried. When I handed a project to a new AI assistant, I found myself answering those same questions.
-
-I wanted to keep that knowledge and share what we learned along the way. Use the tool, adapt it to your own work, and tell us where it falls short or what works better for you.
-
-**We built LEDs you can control individually to light up together. Now we're helping AI agents think independently and work together.**
 
 Yin Hua Ping (老尹AI) · [MIT license](LICENSE)
